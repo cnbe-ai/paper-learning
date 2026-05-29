@@ -138,7 +138,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
             hint="구조적 텍스트 생성"
             value={model}
             onChange={setModel}
-            placeholder="gemini-flash-latest"
+            placeholder="gemini-3.1-flash-lite"
             listId="dl-text-models"
           />
           <ModelField
@@ -146,7 +146,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
             hint="대화형 Q&A"
             value={chatModel}
             onChange={setChatModel}
-            placeholder="gemini-flash-lite-latest"
+            placeholder="gemini-3.1-flash-lite"
             listId="dl-text-models"
           />
           <ModelField
