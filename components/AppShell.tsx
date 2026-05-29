@@ -54,6 +54,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           rawText: text,
           summary: null,
           notes: [],
+          chat: [],
+          infographics: [],
+          quiz: [],
+          flashcards: [],
           createdAt: now,
           updatedAt: now,
         };
@@ -81,28 +85,33 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-screen overflow-hidden bg-canvas">
       {/* Sidebar */}
-      <aside className="flex w-72 shrink-0 flex-col border-r border-gray-200 bg-canvas">
-        <div className="flex items-center justify-between px-4 py-4">
-          <Link href="/" className="text-[15px] font-semibold text-ink">
-            📚 논문 학습 노트
+      <aside className="flex w-[280px] shrink-0 flex-col border-r border-slate-200 bg-white">
+        <div className="flex items-center justify-between px-5 py-5">
+          <Link href="/" className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-sm text-white shadow-sm">
+              📖
+            </span>
+            <span className="text-[15px] font-bold tracking-tight text-slate-900">
+              논문 학습 노트
+            </span>
           </Link>
           <button
             onClick={() => setSettingsOpen(true)}
             title="설정"
-            className="rounded-md p-1.5 text-ink-light hover:bg-gray-200"
+            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
           >
             ⚙️
           </button>
         </div>
 
-        <div className="px-3">
+        <div className="px-4">
           <button
             onClick={() => fileRef.current?.click()}
-            className="w-full rounded-md bg-accent px-3 py-2 text-sm font-medium text-white hover:bg-accent/90"
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
           >
-            + 새 논문 업로드
+            <span className="text-base leading-none">+</span> 새 논문 업로드
           </button>
           <input
             ref={fileRef}
@@ -112,22 +121,25 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             className="hidden"
             onChange={(e) => handleFiles(e.target.files)}
           />
-          {busy && <p className="mt-2 text-xs text-accent">{busy}</p>}
-          {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
+          {busy && <p className="mt-2 text-xs font-medium text-indigo-600">{busy}</p>}
+          {error && <p className="mt-2 text-xs text-rose-600">{error}</p>}
         </div>
 
-        <div className="px-3 py-3">
+        <div className="px-4 py-3">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="논문 검색…"
-            className="w-full rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm outline-none focus:border-accent"
+            placeholder="🔍 논문 검색…"
+            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100"
           />
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-2 pb-4">
+        <div className="px-5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          내 라이브러리 {papers.length > 0 && `(${papers.length})`}
+        </div>
+        <nav className="flex-1 overflow-y-auto px-3 pb-4 pt-1">
           {filtered.length === 0 && (
-            <p className="px-2 py-4 text-sm text-ink-light">
+            <p className="px-2 py-4 text-sm text-slate-400">
               {papers.length === 0
                 ? "아직 업로드한 논문이 없습니다."
                 : "검색 결과가 없습니다."}
@@ -139,15 +151,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={p.id}
                 href={`/paper/${p.id}`}
-                className={`group flex items-center justify-between gap-2 rounded-md px-2 py-2 text-sm ${
-                  active ? "bg-accent-soft text-ink" : "text-ink hover:bg-gray-100"
+                className={`group mb-0.5 flex items-start justify-between gap-2 rounded-lg px-3 py-2.5 text-sm transition ${
+                  active
+                    ? "bg-indigo-50 text-indigo-900 ring-1 ring-indigo-100"
+                    : "text-slate-700 hover:bg-slate-100"
                 }`}
               >
-                <span className="line-clamp-2 flex-1">{p.title}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="line-clamp-2 font-medium">{p.title}</span>
+                  <span className="mt-0.5 block text-[11px] text-slate-400">
+                    {p.pageCount}p · {new Date(p.updatedAt).toLocaleDateString("ko-KR")}
+                  </span>
+                </span>
                 <button
                   onClick={(e) => handleDelete(e, p.id)}
                   title="삭제"
-                  className="opacity-0 transition group-hover:opacity-100 hover:text-red-600"
+                  className="mt-0.5 text-slate-300 opacity-0 transition group-hover:opacity-100 hover:text-rose-500"
                 >
                   ✕
                 </button>

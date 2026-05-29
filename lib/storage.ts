@@ -1,6 +1,6 @@
 "use client";
 
-import { DEFAULT_SETTINGS, type Paper, type Settings } from "./types";
+import { DEFAULT_SETTINGS, normalizePaper, type Paper, type Settings } from "./types";
 
 const PAPERS_KEY = "pl.papers.v1";
 const SETTINGS_KEY = "pl.settings.v1";
@@ -21,7 +21,7 @@ export function loadPapers(): Paper[] {
   try {
     const raw = localStorage.getItem(PAPERS_KEY);
     if (!raw) return [];
-    const papers = JSON.parse(raw) as Paper[];
+    const papers = (JSON.parse(raw) as Paper[]).map(normalizePaper);
     return papers.sort((a, b) => b.updatedAt - a.updatedAt);
   } catch {
     return [];

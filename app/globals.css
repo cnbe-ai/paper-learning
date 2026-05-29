@@ -1,3 +1,5 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -10,6 +12,13 @@ html,
 body {
   background: theme("colors.canvas");
   color: theme("colors.ink.DEFAULT");
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: theme("colors.accent.soft");
+  color: theme("colors.accent.DEFAULT");
 }
 
 /* Lightweight markdown rendering used for AI summaries and notes. */

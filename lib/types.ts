@@ -22,6 +22,37 @@ export interface NoteBlock {
   updatedAt: number;
 }
 
+/** A message in the AI Professor chat. */
+export interface ChatMessage {
+  id: string;
+  role: "user" | "model";
+  content: string;
+  createdAt: number;
+}
+
+/** A generated infographic image (stored as a data URL). */
+export interface Infographic {
+  id: string;
+  prompt: string;
+  dataUrl: string;
+  caption?: string;
+  createdAt: number;
+}
+
+/** A multiple-choice quiz question. */
+export interface QuizQuestion {
+  question: string;
+  options: string[];
+  answerIndex: number;
+  explanation: string;
+}
+
+/** A flashcard for spaced study. */
+export interface Flashcard {
+  front: string;
+  back: string;
+}
+
 /** A paper the user has uploaded. */
 export interface Paper {
   id: string;
@@ -33,6 +64,10 @@ export interface Paper {
   summary: PaperSummary | null;
   summaryError?: string | null;
   notes: NoteBlock[];
+  chat: ChatMessage[];
+  infographics: Infographic[];
+  quiz: QuizQuestion[];
+  flashcards: Flashcard[];
   createdAt: number;
   updatedAt: number;
 }
@@ -40,10 +75,27 @@ export interface Paper {
 /** App-wide settings, persisted locally. */
 export interface Settings {
   geminiApiKey: string;
-  geminiModel: string;
+  geminiModel: string; // 요약·퀴즈·플래시카드 등 구조적 생성
+  chatModel: string; // AI 교수님 채팅
+  imageModel: string; // 인포그래픽 이미지 생성
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   geminiApiKey: "",
   geminiModel: "gemini-2.0-flash",
+  chatModel: "gemini-3.1-flash-lite",
+  imageModel: "gemini-3.1-flash-image",
 };
+
+/** Backfill older stored papers that lack newer fields. */
+export function normalizePaper(p: Partial<Paper>): Paper {
+  return {
+    chat: [],
+    infographics: [],
+    quiz: [],
+    flashcards: [],
+    notes: [],
+    summary: null,
+    ...p,
+  } as Paper;
+}

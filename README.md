@@ -8,11 +8,16 @@ PDF 논문을 업로드하면 **AI(Gemini)** 가 핵심을 깔끔하게 정리�
 - **PDF 업로드 & 텍스트 추출** — 브라우저에서 pdf.js로 논문 텍스트를 바로 추출합니다.
 - **AI 자동 정리** — 한 줄 요약 / 핵심 키워드 / 기여 / 배경·문제 / 방법론 / 실험·결과 /
   한계 / 핵심 용어 사전을 한국어로 구조적으로 정리합니다.
-- **논문에게 질문하기 (Q&A)** — 논문 내용을 근거로 궁금한 점을 자유롭게 물어보고,
-  답변을 한 번에 노트로 저장할 수 있습니다.
+- **🎓 AI 교수님 채팅** — 논문을 근거로 다회차 대화를 나누며 깊이 있게 공부합니다.
+  (기본 모델: `gemini-3.1-flash-lite`)
+- **🎨 인포그래픽 생성** — 논문 핵심을 포스터·다이어그램·마인드맵·비교 차트 이미지로
+  시각화합니다. (기본 모델: `gemini-3.1-flash-image`)
+- **🧠 학습 도구** — 이해도 점검용 객관식 퀴즈와 암기용 플래시카드를 자동 생성합니다.
+  (`gemini-3.1-flash-lite` 활용)
+- **빠른 질문 (Q&A)** — 요약 화면에서 한 번에 묻고 답을 노트로 저장할 수 있습니다.
 - **노션형 블록 노트** — 텍스트·제목·인용·할 일·코드 블록을 추가/편집/이동하며
   마크다운으로 자유롭게 기록합니다.
-- **로컬 저장** — 모든 논문·노트·API 키는 이 브라우저(localStorage)에만 저장됩니다.
+- **로컬 저장** — 모든 논문·노트·이미지·API 키는 이 브라우저(localStorage)에만 저장됩니다.
   서버로 전송되지 않습니다.
 
 ## 시작하기
@@ -35,7 +40,10 @@ AI 정리/질문 기능을 사용하려면 무료 Gemini API 키가 필요합니
 
 1. [Google AI Studio](https://aistudio.google.com/app/apikey) 에서 API 키를 발급받습니다.
 2. 앱 왼쪽 위 **⚙️ 설정** 을 열고 키를 붙여넣은 뒤 저장합니다.
-3. 모델은 기본 `gemini-2.0-flash`(빠름)이며 설정에서 변경할 수 있습니다.
+3. 설정에서 기능별 모델을 바꿀 수 있습니다.
+   - 요약·퀴즈·카드: `gemini-2.0-flash`
+   - AI 교수님 채팅: `gemini-3.1-flash-lite`
+   - 인포그래픽 이미지: `gemini-3.1-flash-image`
 
 > 키 없이도 PDF 업로드·원문 보기·노트 작성은 그대로 사용할 수 있습니다.
 
@@ -55,14 +63,17 @@ app/
   page.tsx            # 홈(안내)
   paper/[id]/page.tsx # 논문 상세
 components/
-  AppShell.tsx        # 사이드바·업로드·검색·설정
-  HomeView.tsx        # 홈 화면
-  PaperView.tsx       # 요약/노트/원문 탭
-  SummaryView.tsx     # AI 요약 렌더링
-  NoteEditor.tsx      # 블록 단위 노트 에디터
-  AskBox.tsx          # 논문 Q&A
-  SettingsModal.tsx   # Gemini API 키 설정
-  Markdown.tsx        # 공용 마크다운 렌더러
+  AppShell.tsx          # 사이드바·업로드·검색·설정
+  HomeView.tsx          # 홈(랜딩) 화면
+  PaperView.tsx         # 요약/교수님/인포그래픽/학습/노트/원문 탭
+  SummaryView.tsx       # AI 요약 렌더링
+  ProfessorChat.tsx     # AI 교수님 다회차 채팅
+  InfographicStudio.tsx # 인포그래픽 이미지 생성
+  StudyTools.tsx        # 퀴즈 + 플래시카드
+  NoteEditor.tsx        # 블록 단위 노트 에디터
+  AskBox.tsx            # 논문 빠른 Q&A
+  SettingsModal.tsx     # Gemini API 키·모델 설정
+  Markdown.tsx          # 공용 마크다운 렌더러
 lib/
   types.ts            # 데이터 모델
   storage.ts          # localStorage CRUD
