@@ -82,17 +82,19 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   geminiApiKey: "",
-  geminiModel: "gemini-3.1-flash",
-  chatModel: "gemini-3.1-flash-lite",
+  geminiModel: "gemini-flash-latest",
+  chatModel: "gemini-flash-lite-latest",
   imageModel: "gemini-3.1-flash-image",
 };
 
-/** Models that Google has retired; map them to a current replacement. */
+/** Models that Google has retired / renamed; map them to a current replacement. */
 export const DEPRECATED_MODELS: Record<string, string> = {
-  "gemini-2.0-flash": "gemini-3.1-flash",
-  "gemini-2.0-flash-lite": "gemini-3.1-flash-lite",
-  "gemini-1.5-flash": "gemini-3.1-flash",
-  "gemini-1.5-pro": "gemini-3.1-flash",
+  "gemini-2.0-flash": "gemini-flash-latest",
+  "gemini-2.0-flash-lite": "gemini-flash-lite-latest",
+  "gemini-1.5-flash": "gemini-flash-latest",
+  "gemini-1.5-pro": "gemini-flash-latest",
+  "gemini-3.1-flash": "gemini-flash-latest",
+  "gemini-3.1-flash-lite": "gemini-flash-lite-latest",
 };
 
 /** Backfill older stored papers that lack newer fields. */

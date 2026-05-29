@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { DEFAULT_SETTINGS } from "@/lib/types";
+import { listModels, type ModelInfo } from "@/lib/gemini";
 import { loadSettings, saveSettings } from "@/lib/storage";
 
 export default function SettingsModal({ onClose }: { onClose: () => void }) {
@@ -12,6 +13,10 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
   const [show, setShow] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  const [models, setModels] = useState<ModelInfo[]>([]);
+  const [loadingModels, setLoadingModels] = useState(false);
+  const [modelsError, setModelsError] = useState<string | null>(null);
+
   useEffect(() => {
     const s = loadSettings();
     setApiKey(s.geminiApiKey);
@@ -19,6 +24,19 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
     setChatModel(s.chatModel);
     setImageModel(s.imageModel);
   }, []);
+
+  async function fetchModels() {
+    setModelsError(null);
+    setLoadingModels(true);
+    try {
+      setModels(await listModels(apiKey.trim()));
+    } catch (e) {
+      setModelsError((e as Error).message);
+      setModels([]);
+    } finally {
+      setLoadingModels(false);
+    }
+  }
 
   function handleSave() {
     saveSettings({
@@ -31,13 +49,16 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
     setTimeout(() => onClose(), 500);
   }
 
+  const textModels = models.filter((m) => !m.supportsImage);
+  const imageModels = models.filter((m) => m.supportsImage);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="text-lg font-semibold text-slate-900">설정</h2>
@@ -74,20 +95,59 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
           </a>
         </p>
 
-        <div className="mt-5 space-y-3">
+        {/* Model discovery */}
+        <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-slate-700">사용 가능한 모델</span>
+            <button
+              type="button"
+              onClick={fetchModels}
+              disabled={loadingModels || !apiKey.trim()}
+              className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200 transition hover:bg-indigo-50 disabled:opacity-50"
+            >
+              {loadingModels ? "불러오는 중…" : "목록 불러오기"}
+            </button>
+          </div>
+          {modelsError && <p className="mt-2 text-xs text-rose-500">{modelsError}</p>}
+          {models.length > 0 && (
+            <p className="mt-2 text-xs text-slate-500">
+              {models.length}개 모델 사용 가능. 아래 입력칸을 클릭하면 자동완성 목록이 나옵니다.
+            </p>
+          )}
+        </div>
+
+        {/* datalists for autocomplete */}
+        <datalist id="dl-text-models">
+          {textModels.map((m) => (
+            <option key={m.name} value={m.name}>
+              {m.displayName}
+            </option>
+          ))}
+        </datalist>
+        <datalist id="dl-image-models">
+          {(imageModels.length ? imageModels : models).map((m) => (
+            <option key={m.name} value={m.name}>
+              {m.displayName}
+            </option>
+          ))}
+        </datalist>
+
+        <div className="mt-4 space-y-3">
           <ModelField
             label="요약·퀴즈·카드 모델"
             hint="구조적 텍스트 생성"
             value={model}
             onChange={setModel}
-            placeholder="gemini-3.1-flash"
+            placeholder="gemini-flash-latest"
+            listId="dl-text-models"
           />
           <ModelField
             label="AI 교수님 채팅 모델"
             hint="대화형 Q&A"
             value={chatModel}
             onChange={setChatModel}
-            placeholder="gemini-3.1-flash-lite"
+            placeholder="gemini-flash-lite-latest"
+            listId="dl-text-models"
           />
           <ModelField
             label="인포그래픽 이미지 모델"
@@ -95,6 +155,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
             value={imageModel}
             onChange={setImageModel}
             placeholder="gemini-3.1-flash-image"
+            listId="dl-image-models"
           />
         </div>
 
@@ -123,12 +184,14 @@ function ModelField({
   value,
   onChange,
   placeholder,
+  listId,
 }: {
   label: string;
   hint: string;
   value: string;
   onChange: (v: string) => void;
   placeholder: string;
+  listId: string;
 }) {
   return (
     <div>
@@ -138,6 +201,7 @@ function ModelField({
       </div>
       <input
         value={value}
+        list={listId}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"

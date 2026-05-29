@@ -94,6 +94,56 @@ function userTurn(text: string): Content {
   return { role: "user", parts: [{ text }] };
 }
 
+/* --------------------------- List models --------------------------- */
+
+export interface ModelInfo {
+  name: string; // short name, e.g. "gemini-flash-latest"
+  displayName: string;
+  methods: string[];
+  supportsGenerate: boolean;
+  supportsImage: boolean;
+}
+
+/** Fetch the models actually available to this API key. */
+export async function listModels(apiKey: string): Promise<ModelInfo[]> {
+  if (!apiKey) {
+    throw new Error("먼저 API 키를 입력해 주세요.");
+  }
+  const res = await fetch(`${ENDPOINT}?pageSize=200&key=${encodeURIComponent(apiKey)}`);
+  if (!res.ok) {
+    let message = `모델 목록을 불러오지 못했습니다 (HTTP ${res.status})`;
+    try {
+      const errBody = (await res.json()) as GeminiError;
+      if (errBody.error?.message) message = errBody.error.message;
+    } catch {
+      // ignore
+    }
+    throw new Error(message);
+  }
+  const data = await res.json();
+  const models = (data?.models ?? []) as {
+    name?: string;
+    displayName?: string;
+    supportedGenerationMethods?: string[];
+  }[];
+
+  return models
+    .map((m) => {
+      const short = (m.name ?? "").replace(/^models\//, "");
+      const methods = m.supportedGenerationMethods ?? [];
+      return {
+        name: short,
+        displayName: m.displayName ?? short,
+        methods,
+        supportsGenerate: methods.includes("generateContent"),
+        supportsImage:
+          /image/i.test(short) || /image/i.test(m.displayName ?? ""),
+      };
+    })
+    .filter((m) => m.name && m.supportsGenerate)
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 /* ----------------------------- Summary ----------------------------- */
 
 const SUMMARY_SCHEMA = {
