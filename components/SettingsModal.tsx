@@ -80,7 +80,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
             hint="구조적 텍스트 생성"
             value={model}
             onChange={setModel}
-            placeholder="gemini-2.0-flash"
+            placeholder="gemini-3.1-flash"
           />
           <ModelField
             label="AI 교수님 채팅 모델"

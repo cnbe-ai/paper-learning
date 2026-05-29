@@ -41,7 +41,7 @@ AI 정리/질문 기능을 사용하려면 무료 Gemini API 키가 필요합니
 1. [Google AI Studio](https://aistudio.google.com/app/apikey) 에서 API 키를 발급받습니다.
 2. 앱 왼쪽 위 **⚙️ 설정** 을 열고 키를 붙여넣은 뒤 저장합니다.
 3. 설정에서 기능별 모델을 바꿀 수 있습니다.
-   - 요약·퀴즈·카드: `gemini-2.0-flash`
+   - 요약·퀴즈·카드: `gemini-3.1-flash`
    - AI 교수님 채팅: `gemini-3.1-flash-lite`
    - 인포그래픽 이미지: `gemini-3.1-flash-image`
 

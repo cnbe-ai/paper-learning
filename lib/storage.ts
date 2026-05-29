@@ -1,6 +1,12 @@
 "use client";
 
-import { DEFAULT_SETTINGS, normalizePaper, type Paper, type Settings } from "./types";
+import {
+  DEFAULT_SETTINGS,
+  DEPRECATED_MODELS,
+  normalizePaper,
+  type Paper,
+  type Settings,
+} from "./types";
 
 const PAPERS_KEY = "pl.papers.v1";
 const SETTINGS_KEY = "pl.settings.v1";
@@ -58,7 +64,12 @@ export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return DEFAULT_SETTINGS;
-    return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<Settings>) };
+    const merged = { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<Settings>) };
+    // Auto-upgrade any retired model names that were saved earlier.
+    merged.geminiModel = DEPRECATED_MODELS[merged.geminiModel] ?? merged.geminiModel;
+    merged.chatModel = DEPRECATED_MODELS[merged.chatModel] ?? merged.chatModel;
+    merged.imageModel = DEPRECATED_MODELS[merged.imageModel] ?? merged.imageModel;
+    return merged;
   } catch {
     return DEFAULT_SETTINGS;
   }
